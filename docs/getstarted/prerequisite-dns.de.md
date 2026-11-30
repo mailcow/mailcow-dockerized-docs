@@ -102,6 +102,7 @@ Es ist erwähnenswert, dass die folgenden Vorschläge keine umfassende Liste all
 - [Fraudmarc](https://fraudmarc.com/)
 - [Postmark](https://dmarc.postmarkapp.com)
 - [Dmarcian](https://dmarcian.com/)
+- [DMARCmetric](https://dmarcmetric.com/de/)
 
 !!! tip "Tipp"
     Diese Dienste stellen Ihnen möglicherweise einen TXT-Eintrag zur Verfügung, den Sie in Ihre DNS-Einträge einfügen müssen, so wie es der Anbieter vorschreibt. Bitte stellen Sie sicher, dass Sie die Dokumentation des Anbieters des von Ihnen gewählten Dienstes lesen, da dieser Prozess variieren kann.
