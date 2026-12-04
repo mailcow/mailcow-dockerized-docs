@@ -85,6 +85,7 @@ Here are some tools you can use to verify your DNS configuration:
 - [DMARC Analyzer](https://www.dmarcanalyzer.com/spf/checker/) (DMARC, SPF)
 - [DomainCanary](https://domaincanary.com/tools/spf-dkim-dmarc-checker) (DMARC, SPF, DKIM)
 - [OwnersLift Email Deliverability Checker](https://ownerslift.com/tools/email-deliverability-checker) (DKIM, DMARC, SPF, MX)
+- [Broadcast Email Deliverability Test](https://sendbroadcast.net/tools/free-email-deliverability-test) (DKIM, DMARC, SPF, DNS, unsubscribe headers, content; score out of 10 from a test email)
 - [MultiRBL.valli.org](http://multirbl.valli.org/) (DNSBL, RBL, FCrDNS)
 
 ## Misc
