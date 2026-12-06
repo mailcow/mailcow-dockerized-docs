@@ -52,6 +52,27 @@ MAILCOW_BACKUP_LOCATION=/opt/backup /opt/mailcow-dockerized/helper-scripts/backu
     MAILCOW_BACKUP_LOCATION=/opt/backup THREADS=14 /opt/mailcow-dockerized/helper-scripts/backup_and_restore.sh backup all
     ```
 
+##### Backups without timestamped subdirectories
+
+Set `NODATE` to a non-empty value to write the archives, `mailcow.conf` and architecture marker directly into `MAILCOW_BACKUP_LOCATION`. This is useful when an external backup system provides versioning. The default remains a separate timestamped directory for each backup.
+
+```bash
+MAILCOW_BACKUP_LOCATION=/opt/backup NODATE=1 ./helper-scripts/backup_and_restore.sh backup all
+```
+
+Set `NODATE` for restore as well. The script reads this directory directly and prompts for a dataset, without asking you to select a timestamped subdirectory:
+
+```bash
+MAILCOW_BACKUP_LOCATION=/opt/backup NODATE=1 ./helper-scripts/backup_and_restore.sh restore
+```
+
+!!! warning
+    Use a dedicated backup directory. Repeated backups overwrite the selected dataset archives and metadata. Unselected dataset archives remain unchanged, so a partial backup may leave datasets from different runs in the same directory. This is not an atomic snapshot; retain previous versions externally before overwriting a backup.
+
+`NODATE` cannot be combined with `--delete-days`, which applies to timestamped backup directories. Unset `NODATE` or set it to an empty value to use timestamped backups again; even `NODATE=0` enables the flat layout.
+
+Use `./helper-scripts/backup_and_restore.sh help` to display the available options.
+
 #### Cronjob
 
 You can run the backup script regularly via cronjob. Make sure `BACKUP_LOCATION` exists:
