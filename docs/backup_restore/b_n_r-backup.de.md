@@ -52,6 +52,27 @@ MAILCOW_BACKUP_LOCATION=/opt/backup /opt/mailcow-dockerized/helper-scripts/backu
         MAILCOW_BACKUP_LOCATION=/opt/backup THREADS=14 /opt/mailcow-dockerized/helper-scripts/backup_and_restore.sh backup all
         ```
 
+##### Backups ohne Unterverzeichnis mit Zeitstempel
+
+Mit einem nicht leeren Wert für `NODATE` werden Archive, `mailcow.conf` und Architekturmarkierung direkt in `MAILCOW_BACKUP_LOCATION` gespeichert. Dies eignet sich für externe Backupsysteme, die selbst eine Versionierung bereitstellen. Standardmäßig wird weiterhin für jedes Backup ein Unterverzeichnis mit Zeitstempel erstellt.
+
+```bash
+MAILCOW_BACKUP_LOCATION=/opt/backup NODATE=1 ./helper-scripts/backup_and_restore.sh backup all
+```
+
+Auch beim Wiederherstellen muss `NODATE` gesetzt werden. Das Skript liest dann direkt aus diesem Verzeichnis und fragt nach dem wiederherzustellenden Datensatz. Die Auswahl eines Unterverzeichnisses mit Zeitstempel entfällt:
+
+```bash
+MAILCOW_BACKUP_LOCATION=/opt/backup NODATE=1 ./helper-scripts/backup_and_restore.sh restore
+```
+
+!!! warning
+    Verwende ein eigenes Backupverzeichnis. Wiederholte Backups überschreiben die ausgewählten Datensatzarchive und Metadaten. Nicht ausgewählte Datensatzarchive bleiben unverändert. Teilbackups können daher Daten aus verschiedenen Sicherungsläufen im selben Verzeichnis hinterlassen. Das Backup ist kein atomarer Snapshot; bewahre vor dem Überschreiben frühere Versionen extern auf.
+
+`NODATE` kann nicht mit `--delete-days` kombiniert werden. Diese Option gilt für Backupverzeichnisse mit Zeitstempel. Entferne `NODATE` oder setze einen leeren Wert, um wieder Zeitstempel zu verwenden; auch `NODATE=0` aktiviert die flache Verzeichnisstruktur.
+
+Mit `./helper-scripts/backup_and_restore.sh help` werden die verfügbaren Optionen angezeigt.
+
 #### Cronjob
 
 Sie können das Backup-Skript regelmäßig über einen Cronjob laufen lassen. Stellen Sie sicher, dass `BACKUP_LOCATION` existiert:
