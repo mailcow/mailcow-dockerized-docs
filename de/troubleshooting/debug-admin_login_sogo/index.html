@@ -5503,17 +5503,17 @@ In den meisten Fällen sollte dies nicht spürbar sein, aber Sie sollten es im H
 <p>Jede SOGo, CardDAV, CalDAV und EAS http-Anfrage verursacht einen zusätzlichen, nginx-internen auth_request-Aufruf an sogo-auth.php mit folgendem Verhalten:</p>
 <ul>
 <li>
-<p>Wenn ein basic_auth-Header vorhanden ist, wird das Skript die Anmeldedaten anstelle von SOGo validieren und die folgenden Header bereitstellen:
+<p>Wenn ein basic_auth-Header vorhanden ist (CalDAV, CardDAV und EAS), wird das Skript die Anmeldedaten anstelle von SOGo validieren und die folgenden Header bereitstellen:
 <code>x-webobjects-remote-user</code>, <code>Authorization</code> und <code>x-webobjects-auth-type</code>.</p>
 </li>
 <li>
-<p>Wenn kein basic_auth-Header vorhanden ist, wird das Skript nach einer aktiven mailcow-Admin-Sitzung für den angeforderten E-Mail-Benutzer suchen und die gleichen Header bereitstellen, aber mit dem Dovecot-Master-Passwort, das im <code>Authorization</code>-Header verwendet wird.</p>
+<p>Für die SOGo-Weboberfläche sucht das Skript nach einer aktiven mailcow-Sitzung für den angeforderten E-Mail-Benutzer und stellt die gleichen Header bereit, aber mit dem Dovecot-Master-Passwort im <code>Authorization</code>-Header.</p>
 </li>
 <li>
-<p>Wenn beides fehlschlägt, werden die Header leer gesetzt, was SOGo dazu bringt, seine Standard-Authentifizierungsmethoden zu verwenden.</p>
+<p>Ohne eine solche Sitzung ist die SOGo-Weboberfläche nicht erreichbar: Browser werden zur mailcow-Anmeldung umgeleitet, andere Anfragen erhalten HTTP 401. Das Anmeldeformular von SOGo wird nicht verwendet. CalDAV-, CardDAV- und EAS-Anfragen ohne Anmeldedaten erhalten die Basic-Auth-Abfrage von SOGo.</p>
 </li>
 </ul>
-<p>Alle diese Optionen/Verhaltensweisen sind deaktiviert, wenn die Option <code>ALLOW_ADMIN_EMAIL_LOGIN</code> in der Konfiguration nicht aktiviert ist.</p>
+<p><code>ALLOW_ADMIN_EMAIL_LOGIN</code> steuert nur die Anmeldung von Admins und Domain-Admins als Mailbox-Benutzer. Benutzer öffnen SOGo immer über die mailcow UI.</p>
 
 
 
@@ -5534,7 +5534,7 @@ In den meisten Fällen sollte dies nicht spürbar sein, aber Sie sollten es im H
     <span class="md-icon" title="Letztes Update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="13. Januar 2023 18:16:08 CET">2023-01-13 18:16:08</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="16. Dezember 2026 16:06:42 CET">2026-12-16 16:06:42</span>
   </span>
 
     
