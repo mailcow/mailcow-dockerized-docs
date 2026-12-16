@@ -16,7 +16,7 @@ Only names that can be validated, will be added as SAN.
 
 For every domain you remove, the certificate will be moved and a new certificate will be requested. It is not possible to keep domains in a certificate, when we are not able validate the challenge for those.
 
-If you want to re-run the ACME client, use the following command:
+If you want to re-run the ACME client, click `Check now` in the [mailcow UI](#settings-in-the-mailcow-ui) or use the following command:
 
 === "docker compose (Plugin)"
 
@@ -43,6 +43,19 @@ Monitor its logs with:
     ``` bash
     docker-compose logs --tail=200 -f acme-mailcow
     ```
+
+### Settings in the mailcow UI
+
+The certificates and the settings of the ACME client are also available in the mailcow UI under `System > Configuration > Services > ACME`:
+
+- the certificates with their names, key type, issuer and expiry date, and `Check now` to run the ACME client right away
+- the certificate authority: Let's Encrypt or an [own ACME service](#own-acme-service)
+- the validation: HTTP or [DNS](firststeps-ssl-dns.md) with the DNS provider and its access data
+- the names in the certificate and the [key type](#key-type)
+
+The sections on this page name the variables in `mailcow.conf`. A value saved in the UI overrides the one in `mailcow.conf` and applies right away, without `docker compose up -d`. As long as a value is set in the UI, changing it in `mailcow.conf` has no effect. `Reset to mailcow.conf` at the bottom of the page removes all values set in the UI.
+
+`SKIP_LETS_ENCRYPT` can only be set in `mailcow.conf`.
 
 ### Additional domain names
 
@@ -127,7 +140,7 @@ To force a renewal, you need to create a file named `force_renew` and restart th
     docker-compose logs --tail=200 -f acme-mailcow
     ```
 
-The file will be deleted automatically.
+The file will be deleted automatically. Instead of restarting the container, you can also click `Check now` in the UI after creating the file.
 
 ### Validation errors and how to skip validation
 
@@ -230,6 +243,46 @@ The following certificates will be generated:
 - `mail.domain1.tld, autoconfig.domain1.tld, autodiscover.domain1.tld` -> individual certificate for domain1.tld, cannot be used by clients without SNI support
 - `mail.domain2.tld, autoconfig.domain2.tld, autodiscover.domain2.tld` -> individual certificate for domain2.tld, cannot be used by clients without SNI support
 
+### Key type
+
+mailcow requests its certificates either with an ECDSA key (P-256) or with an RSA key (4096 bit). `ACME_KEY_TYPE` in `mailcow.conf` sets the type, the UI under `System > Configuration > Services > ACME` can override it:
+
+| Installation | `ACME_KEY_TYPE` |
+| --- | --- |
+| New installation | `ecdsa` |
+| Update | type of the current certificate: `rsa` with HTTP-01, `ecdsa` with [DNS-01](firststeps-ssl-dns.md) |
+
+An update does not change the certificates.
+
+ECDSA gives smaller and faster handshakes. Some older devices, for example scanners that send mail, only support RSA. If such a device cannot connect anymore, switch to `rsa`.
+
+mailcow keeps one key of each type and never replaces them. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.
+
+!!! warning "DANE"
+    With DANE, a TLSA record for `_25._tcp.MAILCOW_HOSTNAME` must match the key the server presents. The DNS check of a domain in the mailcow UI shows the TLSA records of both keys, the one of the other key as optional. With both records published, the key type can be switched at any time.
+
+    To switch the key type with DANE:
+
+    1. Publish the TLSA record of the other key in addition to the existing record.
+    2. Wait until the TTL of the TLSA record has expired.
+    3. Switch the key type.
+
+    The UI warns when TLSA records exist for the hostname but none of them matches the other key.
+
+A change in the UI applies right away. After changing `mailcow.conf`, apply it:
+
+=== "docker compose (Plugin)"
+
+    ``` bash
+    docker compose up -d
+    ```
+
+=== "docker-compose (Standalone)"
+
+    ``` bash
+    docker-compose up -d
+    ```
+
 ### How to use your own certificate
 
 Make sure you disable mailcows internal LE client (see above).
@@ -250,7 +303,7 @@ See [Post-hook script for non-mailcow ACME clients](./reverse-proxy/r_p.en.md#op
 
 ### Test against staging ACME directory
 
-Edit `mailcow.conf` and add `LE_STAGING=y`.
+Edit `mailcow.conf` and add `LE_STAGING=y`. In the UI, choose `Own ACME service` with the directory URL `https://acme-staging-v02.api.letsencrypt.org/directory`. Clients do not trust these test certificates.
 
 Run the command below to activate your changes:
 
@@ -266,17 +319,33 @@ Run the command below to activate your changes:
     docker-compose up -d
     ```
 
-### Custom directory URL
+### Own ACME service
 
-Edit `mailcow.conf` and add the corresponding directory URL to the new variable `DIRECTORY_URL`:
+Instead of Let's Encrypt, mailcow can request its certificates from another ACME service, for example the certificate authority of a company. HTTP and DNS validation work with it as well.
+
+In the UI, choose `Own ACME service` as provider under `System > Configuration > Services > ACME` and enter:
+
+- `Directory URL`: https URL of the ACME directory
+- `EAB key ID` and `EAB HMAC key`: only if the ACME service requires external account binding
+- `CA certificate`: only if the ACME service uses a certificate of its own CA, its root certificate in PEM format
+
+Many ACME services also need the contact email (`ACME_ACCOUNT_EMAIL`).
+
+In `mailcow.conf`, the same settings are:
 
 ```
-DIRECTORY_URL=https://acme-custom-v9000.api.letsencrypt.org/directory
+DIRECTORY_URL=https://acme.example.org/directory
+ACME_EAB_KID=
+ACME_EAB_HMAC_KEY=
 ```
+
+Save the root certificate of an own CA to `data/conf/acme/ca.pem`. The acme container trusts it in addition to the public CAs, and only for an own ACME service.
 
 You cannot use `LE_STAGING` with `DIRECTORY_URL`. If both are set, only `LE_STAGING` is used.
 
-Run the command below to activate your changes:
+mailcow renews a certificate when a third of its lifetime is left, at most 30 days before it expires. Short-lived certificates of an own ACME service are renewed in time as well.
+
+After changing `mailcow.conf`, run the command below to activate your changes:
 
 === "docker compose (Plugin)"
 
@@ -314,6 +383,8 @@ Run the command below to find out why a validation fails:
     ``` bash
     docker-compose logs --tail=200 acme-mailcow
     ```
+
+The log in the mailcow UI under `System > Information > Logs > ACME` only shows short messages. The answers of ACME services and DNS APIs are only in the container log.
 
 To check if nginx serves the correct certificate, simply use a browser of your choice and check the displayed certificate.
 

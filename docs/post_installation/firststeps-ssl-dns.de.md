@@ -50,6 +50,15 @@ Bevor Sie die DNS-01-Challenge aktivieren, stellen Sie sicher, dass Sie Folgende
 
 ## Konfiguration
 
+### In der mailcow UI
+
+Unter `System > Konfiguration > Services > ACME` als Verfahren `DNS` wählen, dann den DNS-Anbieter, und dessen Zugangsdaten eintragen. Die Felder heißen wie die Variablen in der acme.sh-Anleitung des Anbieters. Werte dürfen keine Leerzeichen, `'` oder `\` enthalten. Gespeicherte geheime Werte werden nicht wieder angezeigt, ein neuer Wert ersetzt sie. Die DNS-Prüfung braucht außerdem die `Kontakt-E-Mail` unter `Zertifizierungsstelle`. Die Änderungen gelten sofort.
+
+Die UI bietet die DNS-APIs von acme.sh an, deren Felder mailcow geprüft hat. Eine DNS-API oder ein Wert, die die UI nicht anbietet, wird wie in den Schritten unten über `mailcow.conf` und `dns-01.conf` eingerichtet.
+
+!!! info "UI oder dns-01.conf"
+    Die Zugangsdaten kommen entweder aus der UI oder aus `data/conf/acme/dns-01.conf`, nie aus beiden. Solange in der UI Zugangsdaten gespeichert sind, liest der acme-Container `dns-01.conf` nicht. `Auf mailcow.conf zurücksetzen` nimmt sie aus der UI heraus, danach gilt wieder `dns-01.conf`.
+
 ### Schritt 1: DNS-Challenge in mailcow.conf aktivieren
 
 Bearbeiten Sie `/opt/mailcow-dockerized/mailcow.conf` und fügen Sie folgende Parameter hinzu oder ändern Sie sie:
@@ -117,11 +126,14 @@ Beobachten Sie die Logs, um zu überprüfen, ob die DNS-Challenge funktioniert:
     docker-compose logs -f acme-mailcow
     ```
 
+!!! info "Schlüsseltyp"
+    DNS-01-Zertifikate nutzen den Schlüsseltyp aus `ACME_KEY_TYPE`, siehe [Schlüsseltyp](firststeps-ssl.md#schlusseltyp). Bestehende Zertifikate behalten nach dem Update ihren ECDSA-Schlüssel.
+
 ---
 
 ## Unterstützte DNS-Provider
 
-mailcow nutzt acme.sh DNS-API-Plugins. Über 150 Provider werden unterstützt.
+mailcow nutzt acme.sh DNS-API-Plugins. Über 150 Provider werden unterstützt. Die meisten lassen sich in der [mailcow UI](#in-der-mailcow-ui) einrichten, alle über `ACME_DNS_PROVIDER` und `dns-01.conf`.
 
 ### Tier 1: Vollständig getestet & empfohlen
 
