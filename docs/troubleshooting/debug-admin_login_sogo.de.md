@@ -41,11 +41,11 @@ Ein Klick auf den SOGo-Button in der Mailbox-Liste öffnet die Datei sogo-auth.p
 
 Jede SOGo, CardDAV, CalDAV und EAS http-Anfrage verursacht einen zusätzlichen, nginx-internen auth_request-Aufruf an sogo-auth.php mit folgendem Verhalten:
 
-- Wenn ein basic_auth-Header vorhanden ist, wird das Skript die Anmeldedaten anstelle von SOGo validieren und die folgenden Header bereitstellen:
+- Wenn ein basic_auth-Header vorhanden ist (CalDAV, CardDAV und EAS), wird das Skript die Anmeldedaten anstelle von SOGo validieren und die folgenden Header bereitstellen:
 `x-webobjects-remote-user`, `Authorization` und `x-webobjects-auth-type`.
 
-- Wenn kein basic_auth-Header vorhanden ist, wird das Skript nach einer aktiven mailcow-Admin-Sitzung für den angeforderten E-Mail-Benutzer suchen und die gleichen Header bereitstellen, aber mit dem Dovecot-Master-Passwort, das im `Authorization`-Header verwendet wird.
+- Für die SOGo-Weboberfläche sucht das Skript nach einer aktiven mailcow-Sitzung für den angeforderten E-Mail-Benutzer und stellt die gleichen Header bereit, aber mit dem Dovecot-Master-Passwort im `Authorization`-Header.
 
-- Wenn beides fehlschlägt, werden die Header leer gesetzt, was SOGo dazu bringt, seine Standard-Authentifizierungsmethoden zu verwenden.
+- Ohne eine solche Sitzung ist die SOGo-Weboberfläche nicht erreichbar: Browser werden zur mailcow-Anmeldung umgeleitet, andere Anfragen erhalten HTTP 401. Das Anmeldeformular von SOGo wird nicht verwendet. CalDAV-, CardDAV- und EAS-Anfragen ohne Anmeldedaten erhalten die Basic-Auth-Abfrage von SOGo.
 
-Alle diese Optionen/Verhaltensweisen sind deaktiviert, wenn die Option `ALLOW_ADMIN_EMAIL_LOGIN` in der Konfiguration nicht aktiviert ist.
+`ALLOW_ADMIN_EMAIL_LOGIN` steuert nur die Anmeldung von Admins und Domain-Admins als Mailbox-Benutzer. Benutzer öffnen SOGo immer über die mailcow UI.

@@ -26,6 +26,8 @@ To add or edit your **Identity Provider** configuration, log in to your *mailcow
     * `Attribute`: Defines the attribute value that should be mapped.
     * `Template`: Specifies which mailbox template should be applied for the defined attribute value.
 
+The attribute `mailcow_template` can be set on the user or on a Keycloak group. A user without its own value gets the values of its groups, a group without the attribute uses the value of its parent group.
+
 **Synchronization** and **Groups**
 
 * Import of users, periodic sync, offboarding and group sync are described in [Identity Provider sync](u_e-mailcow_ui-idp-sync.md).
