@@ -30,7 +30,7 @@ mailcow unterstützt die Verwaltung von MTA-STS-Richtlinien nun direkt über die
 5. Gehen wir nun einmal alle Optionen kurz durch:
     - **Version**: Die aktuelle Version der MTA-STS-Richtlinie. Derzeit ist nur Version 1 (STSv1) per RFC Standard definiert.
     - **Modus**: Wählen Sie den gewünschten Modus aus:
-        - `none`: Richtlinie ist deaktiviert (nur Monitoring)
+        - `none`: Richtlinie ist deaktiviert und sendende Server wenden MTA-STS nicht mehr an (dient zum Zurückziehen einer Richtlinie, siehe RFC 8461 §8.3)
         - `testing`: Richtlinie ist aktiv, aber Verstöße werden nur protokolliert
         - `enforce`: Richtlinie ist aktiv und Verstöße werden blockiert
     - **Maximales Alter**: Geben Sie an, wie lange E-Mail-Server die Richtlinie zwischenspeichern sollen (in Sekunden). Der empfohlene Wert ist 86400 Sekunden (1 Tag).

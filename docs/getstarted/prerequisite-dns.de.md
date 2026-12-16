@@ -33,7 +33,7 @@ autoconfig IN CNAME mail.example.org. (Ihr ${MAILCOW_HOSTNAME})
 
 ## DKIM, SPF und DMARC
 
-Im folgenden Beispiel für eine DNS-Zonendatei wird ein einfacher **SPF** TXT-Eintrag verwendet, um nur DIESEM Server (dem MX) zu erlauben, E-Mails für Ihre Domäne zu senden. Jeder andere Server ist nicht zugelassen, kann es aber tun ("`~all`"). Weitere Informationen finden Sie im [SPF-Projekt](http://www.open-spf.org/).
+Im folgenden Beispiel für eine DNS-Zonendatei wird ein einfacher **SPF** TXT-Eintrag verwendet, um nur DIESEM Server (dem MX) und den Adresseinträgen der Domäne selbst (`a`) zu erlauben, E-Mails für Ihre Domäne zu senden. E-Mails von allen anderen Servern führen zu einem SPF-Fail ("`-all`"). Weitere Informationen finden Sie im [SPF-Projekt](http://www.open-spf.org/).
 
 ```
 # Name Typ Wert

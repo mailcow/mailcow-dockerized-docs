@@ -28,7 +28,7 @@ mailcow now supports managing MTA-STS policies directly through the mailcow UI, 
 5. Let's briefly go through all options:
     - **Version**: The current version of the MTA-STS policy. Currently only version 1 (STSv1) is defined by the RFC standard.
     - **Mode**: Choose the desired mode:
-        - `none`: policy is disabled (monitoring only)
+        - `none`: policy is disabled and sending servers stop applying MTA-STS (used to withdraw a policy, see RFC 8461 §8.3)
         - `testing`: policy is active, but violations are only logged
         - `enforce`: policy is active and violations are blocked
     - **Maximum Age**: Specify how long mail servers should cache the policy (in seconds). The recommended value is 86400 seconds (1 day).
