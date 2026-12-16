@@ -27,6 +27,8 @@ Ein **Identity Provider** wird als Administrator in der *mailcow UI* unter
     * `Attribut`: Definiert den Attributwert, der zugeordnet werden soll.  
     * `Vorlage`: Bestimmt, welche Mailbox-Vorlage für den definierten Attributwert angewendet werden soll.  
 
+Das Attribut `mailcow_template` lässt sich am Benutzer oder an einer Keycloak-Gruppe setzen. Ein Benutzer ohne eigenen Wert erhält die Werte seiner Gruppen, eine Gruppe ohne das Attribut übernimmt den Wert ihrer übergeordneten Gruppe.
+
 **Synchronisation** und **Gruppen**
 
 * Import von Benutzern, Vollsynchronisation, Offboarding und Gruppen-Sync sind unter [Identity Provider Synchronisation](u_e-mailcow_ui-idp-sync.md) beschrieben.  

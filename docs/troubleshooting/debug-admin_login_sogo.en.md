@@ -43,11 +43,11 @@ Clicking on the SOGo button in the mailbox list will open sogo-auth.php which ch
 
 Each SOGo, CardDAV, CalDAV and EAS http request will cause an additional, nginx internal auth_request call to sogo-auth.php with the following behavior:
 
-- If a basic_auth header is present, the script will validate the credentials in place of SOGo and provide the following headers:
+- If a basic_auth header is present (CalDAV, CardDAV and EAS), the script will validate the credentials in place of SOGo and provide the following headers:
 `x-webobjects-remote-user`, `Authorization` and `x-webobjects-auth-type`.
 
-- If no basic_auth header is present, the script will check for an active mailcow admin session for the requested email user and provide the same headers but with the dovecot master password used in the `Authorization` header.
+- For the SOGo web interface, the script checks for an active mailcow session for the requested email user and provides the same headers, but with the dovecot master password used in the `Authorization` header.
 
-- If both fails the headers will be set empty, which makes SOGo use its standard authentication methods.
+- Without such a session, the SOGo web interface is not available: browsers are redirected to the mailcow login, other requests get HTTP 401. The login form of SOGo is not used. CalDAV, CardDAV and EAS requests without credentials get the Basic auth prompt of SOGo.
 
-All of these options / behaviors are disabled if the `ALLOW_ADMIN_EMAIL_LOGIN` is not enabled in the config.
+`ALLOW_ADMIN_EMAIL_LOGIN` only controls the login of admins and domain admins as a mailbox user. Users always open SOGo through the mailcow UI.
