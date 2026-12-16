@@ -813,6 +813,13 @@
         <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/mailman3/third_party-mailman3/"/>
     </url>
     <url>
+        <loc>https://docs.mailcow.email/third_party/mailman3/third_party-mailman3_mailcow_nginx/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/mailman3/third_party-mailman3_mailcow_nginx/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/mailman3/third_party-mailman3_mailcow_nginx/"/>
+    </url>
+    <url>
         <loc>https://docs.mailcow.email/third_party/mailpiler/third_party-mailpiler_integration/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>daily</changefreq>
@@ -1756,6 +1763,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/mailman3/third_party-mailman3/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/mailman3/third_party-mailman3/"/>
+    </url>
+    <url>
+        <loc>https://docs.mailcow.email/de/third_party/mailman3/third_party-mailman3_mailcow_nginx/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/mailman3/third_party-mailman3_mailcow_nginx/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/mailman3/third_party-mailman3_mailcow_nginx/"/>
     </url>
     <url>
         <loc>https://docs.mailcow.email/de/third_party/mailpiler/third_party-mailpiler_integration/</loc>
