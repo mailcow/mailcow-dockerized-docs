@@ -1171,6 +1171,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#settings-in-the-mailcow-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings in the mailcow UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#additional-domain-names" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1254,6 +1265,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#key-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-to-use-your-own-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1276,10 +1298,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#custom-directory-url" class="md-nav__link">
+  <a href="#own-acme-service" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Custom directory URL
+        Own ACME service
       
     </span>
   </a>
@@ -5546,6 +5568,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#settings-in-the-mailcow-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings in the mailcow UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#additional-domain-names" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5629,6 +5662,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#key-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-to-use-your-own-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5651,10 +5695,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#custom-directory-url" class="md-nav__link">
+  <a href="#own-acme-service" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Custom directory URL
+        Own ACME service
       
     </span>
   </a>
@@ -5724,7 +5768,7 @@
 <p>For each domain you add, it will try to resolve <code>autodiscover.ADDED_MAIL_DOMAIN</code> and <code>autoconfig.ADDED_MAIL_DOMAIN</code> to its IPv6 address or - if IPv6 is not configured in your domain - IPv4 address. If it succeeds, a name will be added as SAN to the certificate request.</p>
 <p>Only names that can be validated, will be added as SAN.</p>
 <p>For every domain you remove, the certificate will be moved and a new certificate will be requested. It is not possible to keep domains in a certificate, when we are not able validate the challenge for those.</p>
-<p>If you want to re-run the ACME client, use the following command:</p>
+<p>If you want to re-run the ACME client, click <code>Check now</code> in the <a href="#settings-in-the-mailcow-ui">mailcow UI</a> or use the following command:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">docker compose (Plugin)</label><label for="__tabbed_1_2">docker-compose (Standalone)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -5750,6 +5794,16 @@
 </div>
 </div>
 </div>
+<h3 id="settings-in-the-mailcow-ui">Settings in the mailcow UI<a class="headerlink" href="#settings-in-the-mailcow-ui" title="Permanent link">¶</a></h3>
+<p>The certificates and the settings of the ACME client are also available in the mailcow UI under <code>System &gt; Configuration &gt; Services &gt; ACME</code>:</p>
+<ul>
+<li>the certificates with their names, key type, issuer and expiry date, and <code>Check now</code> to run the ACME client right away</li>
+<li>the certificate authority: Let's Encrypt or an <a href="#own-acme-service">own ACME service</a></li>
+<li>the validation: HTTP or <a href="../firststeps-ssl-dns/">DNS</a> with the DNS provider and its access data</li>
+<li>the names in the certificate and the <a href="#key-type">key type</a></li>
+</ul>
+<p>The sections on this page name the variables in <code>mailcow.conf</code>. A value saved in the UI overrides the one in <code>mailcow.conf</code> and applies right away, without <code>docker compose up -d</code>. As long as a value is set in the UI, changing it in <code>mailcow.conf</code> has no effect. <code>Reset to mailcow.conf</code> at the bottom of the page removes all values set in the UI.</p>
+<p><code>SKIP_LETS_ENCRYPT</code> can only be set in <code>mailcow.conf</code>.</p>
 <h3 id="additional-domain-names">Additional domain names<a class="headerlink" href="#additional-domain-names" title="Permanent link">¶</a></h3>
 <p>Edit "mailcow.conf" and add a parameter <code>ADDITIONAL_SAN</code> like this:</p>
 <p>Do not use quotes (<code>"</code>) and do not use spaces between the names!</p>
@@ -5821,7 +5875,7 @@ docker-compose<span class="w"> </span>logs<span class="w"> </span>--tail<span cl
 </div>
 </div>
 </div>
-<p>The file will be deleted automatically.</p>
+<p>The file will be deleted automatically. Instead of restarting the container, you can also click <code>Check now</code> in the UI after creating the file.</p>
 <h3 id="validation-errors-and-how-to-skip-validation">Validation errors and how to skip validation<a class="headerlink" href="#validation-errors-and-how-to-skip-validation" title="Permanent link">¶</a></h3>
 <p>You can skip the <strong>IP verification</strong> by setting <code>SKIP_IP_CHECK=y</code> in mailcow.conf (no quotes). Be warned that a misconfiguration will get you ratelimited by Let's Encrypt! This is primarily useful for multi-IP setups where the IP check would return the incorrect source IP address. Due to using dynamic IPs for acme-mailcow, source NAT is not consistent over restarts.</p>
 <p>If you encounter problems with "HTTP validation", but your IP address confirmation succeeds, you are most likely using firewalld, ufw or any other firewall, that disallows connections from <code>br-mailcow</code> to your external interface. Both firewalld and ufw disallow this by default. It is often not enough to just stop these firewall services. You'd need to stop mailcow, stop the firewall service, flush the chains and restart Docker.</p>
@@ -5910,19 +5964,41 @@ You should make sure these clients use the <code>MAILCOW_HOSTNAME</code> for sec
 <li><code>mail.domain1.tld, autoconfig.domain1.tld, autodiscover.domain1.tld</code> -&gt; individual certificate for domain1.tld, cannot be used by clients without SNI support</li>
 <li><code>mail.domain2.tld, autoconfig.domain2.tld, autodiscover.domain2.tld</code> -&gt; individual certificate for domain2.tld, cannot be used by clients without SNI support</li>
 </ul>
-<h3 id="how-to-use-your-own-certificate">How to use your own certificate<a class="headerlink" href="#how-to-use-your-own-certificate" title="Permanent link">¶</a></h3>
-<p>Make sure you disable mailcows internal LE client (see above).</p>
-<p>To use your own certificates, just save the combined certificate (containing the certificate and intermediate CA/CA if any) to <code>data/assets/ssl/cert.pem</code> and the corresponding key to <code>data/assets/ssl/key.pem</code>.</p>
-<p><strong>IMPORTANT:</strong> Do not use symbolic links! Make sure you copy the certificates and do not link them to <code>data/assets/ssl</code>.</p>
-<p>Restart affected services afterwards:</p>
-<div class="highlight"><pre><span></span><code>docker restart $(docker ps -qaf name=postfix-mailcow)
-docker restart $(docker ps -qaf name=nginx-mailcow)
-docker restart $(docker ps -qaf name=dovecot-mailcow)
-</code></pre></div>
-<p>See <a href="../reverse-proxy/r_p/#optional-post-hook-script-for-non-mailcow-acme-clients">Post-hook script for non-mailcow ACME clients</a> for a full example script.</p>
-<h3 id="test-against-staging-acme-directory">Test against staging ACME directory<a class="headerlink" href="#test-against-staging-acme-directory" title="Permanent link">¶</a></h3>
-<p>Edit <code>mailcow.conf</code> and add <code>LE_STAGING=y</code>.</p>
-<p>Run the command below to activate your changes:</p>
+<h3 id="key-type">Key type<a class="headerlink" href="#key-type" title="Permanent link">¶</a></h3>
+<p>mailcow requests its certificates either with an ECDSA key (P-256) or with an RSA key (4096 bit). <code>ACME_KEY_TYPE</code> in <code>mailcow.conf</code> sets the type, the UI under <code>System &gt; Configuration &gt; Services &gt; ACME</code> can override it:</p>
+<table>
+<thead>
+<tr>
+<th>Installation</th>
+<th><code>ACME_KEY_TYPE</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New installation</td>
+<td><code>ecdsa</code></td>
+</tr>
+<tr>
+<td>Update</td>
+<td>type of the current certificate: <code>rsa</code> with HTTP-01, <code>ecdsa</code> with <a href="../firststeps-ssl-dns/">DNS-01</a></td>
+</tr>
+</tbody>
+</table>
+<p>An update does not change the certificates.</p>
+<p>ECDSA gives smaller and faster handshakes. Some older devices, for example scanners that send mail, only support RSA. If such a device cannot connect anymore, switch to <code>rsa</code>.</p>
+<p>mailcow keeps one key of each type and never replaces them. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.</p>
+<div class="admonition warning">
+<p class="admonition-title">DANE</p>
+<p>With DANE, a TLSA record for <code>_25._tcp.MAILCOW_HOSTNAME</code> must match the key the server presents. The DNS check of a domain in the mailcow UI shows the TLSA records of both keys, the one of the other key as optional. With both records published, the key type can be switched at any time.</p>
+<p>To switch the key type with DANE:</p>
+<ol>
+<li>Publish the TLSA record of the other key in addition to the existing record.</li>
+<li>Wait until the TTL of the TLSA record has expired.</li>
+<li>Switch the key type.</li>
+</ol>
+<p>The UI warns when TLSA records exist for the hostname but none of them matches the other key.</p>
+</div>
+<p>A change in the UI applies right away. After changing <code>mailcow.conf</code>, apply it:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="10:2"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio"><input id="__tabbed_10_2" name="__tabbed_10" type="radio"><div class="tabbed-labels"><label for="__tabbed_10_1">docker compose (Plugin)</label><label for="__tabbed_10_2">docker-compose (Standalone)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -5935,13 +6011,50 @@ docker restart $(docker ps -qaf name=dovecot-mailcow)
 </div>
 </div>
 </div>
-<h3 id="custom-directory-url">Custom directory URL<a class="headerlink" href="#custom-directory-url" title="Permanent link">¶</a></h3>
-<p>Edit <code>mailcow.conf</code> and add the corresponding directory URL to the new variable <code>DIRECTORY_URL</code>:</p>
-<div class="highlight"><pre><span></span><code>DIRECTORY_URL=https://acme-custom-v9000.api.letsencrypt.org/directory
+<h3 id="how-to-use-your-own-certificate">How to use your own certificate<a class="headerlink" href="#how-to-use-your-own-certificate" title="Permanent link">¶</a></h3>
+<p>Make sure you disable mailcows internal LE client (see above).</p>
+<p>To use your own certificates, just save the combined certificate (containing the certificate and intermediate CA/CA if any) to <code>data/assets/ssl/cert.pem</code> and the corresponding key to <code>data/assets/ssl/key.pem</code>.</p>
+<p><strong>IMPORTANT:</strong> Do not use symbolic links! Make sure you copy the certificates and do not link them to <code>data/assets/ssl</code>.</p>
+<p>Restart affected services afterwards:</p>
+<div class="highlight"><pre><span></span><code>docker restart $(docker ps -qaf name=postfix-mailcow)
+docker restart $(docker ps -qaf name=nginx-mailcow)
+docker restart $(docker ps -qaf name=dovecot-mailcow)
 </code></pre></div>
-<p>You cannot use <code>LE_STAGING</code> with <code>DIRECTORY_URL</code>. If both are set, only <code>LE_STAGING</code> is used.</p>
+<p>See <a href="../reverse-proxy/r_p/#optional-post-hook-script-for-non-mailcow-acme-clients">Post-hook script for non-mailcow ACME clients</a> for a full example script.</p>
+<h3 id="test-against-staging-acme-directory">Test against staging ACME directory<a class="headerlink" href="#test-against-staging-acme-directory" title="Permanent link">¶</a></h3>
+<p>Edit <code>mailcow.conf</code> and add <code>LE_STAGING=y</code>. In the UI, choose <code>Own ACME service</code> with the directory URL <code>https://acme-staging-v02.api.letsencrypt.org/directory</code>. Clients do not trust these test certificates.</p>
 <p>Run the command below to activate your changes:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="11:2"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio"><input id="__tabbed_11_2" name="__tabbed_11" type="radio"><div class="tabbed-labels"><label for="__tabbed_11_1">docker compose (Plugin)</label><label for="__tabbed_11_2">docker-compose (Standalone)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>docker-compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="own-acme-service">Own ACME service<a class="headerlink" href="#own-acme-service" title="Permanent link">¶</a></h3>
+<p>Instead of Let's Encrypt, mailcow can request its certificates from another ACME service, for example the certificate authority of a company. HTTP and DNS validation work with it as well.</p>
+<p>In the UI, choose <code>Own ACME service</code> as provider under <code>System &gt; Configuration &gt; Services &gt; ACME</code> and enter:</p>
+<ul>
+<li><code>Directory URL</code>: https URL of the ACME directory</li>
+<li><code>EAB key ID</code> and <code>EAB HMAC key</code>: only if the ACME service requires external account binding</li>
+<li><code>CA certificate</code>: only if the ACME service uses a certificate of its own CA, its root certificate in PEM format</li>
+</ul>
+<p>Many ACME services also need the contact email (<code>ACME_ACCOUNT_EMAIL</code>).</p>
+<p>In <code>mailcow.conf</code>, the same settings are:</p>
+<div class="highlight"><pre><span></span><code>DIRECTORY_URL=https://acme.example.org/directory
+ACME_EAB_KID=
+ACME_EAB_HMAC_KEY=
+</code></pre></div>
+<p>Save the root certificate of an own CA to <code>data/conf/acme/ca.pem</code>. The acme container trusts it in addition to the public CAs, and only for an own ACME service.</p>
+<p>You cannot use <code>LE_STAGING</code> with <code>DIRECTORY_URL</code>. If both are set, only <code>LE_STAGING</code> is used.</p>
+<p>mailcow renews a certificate when a third of its lifetime is left, at most 30 days before it expires. Short-lived certificates of an own ACME service are renewed in time as well.</p>
+<p>After changing <code>mailcow.conf</code>, run the command below to activate your changes:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio"><input id="__tabbed_12_2" name="__tabbed_12" type="radio"><div class="tabbed-labels"><label for="__tabbed_12_1">docker compose (Plugin)</label><label for="__tabbed_12_2">docker-compose (Standalone)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
@@ -5960,7 +6073,7 @@ docker restart $(docker ps -qaf name=dovecot-mailcow)
 </code></pre></div>
 <h3 id="check-your-configuration">Check your configuration<a class="headerlink" href="#check-your-configuration" title="Permanent link">¶</a></h3>
 <p>Run the command below to find out why a validation fails:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio"><input id="__tabbed_12_2" name="__tabbed_12" type="radio"><div class="tabbed-labels"><label for="__tabbed_12_1">docker compose (Plugin)</label><label for="__tabbed_12_2">docker-compose (Standalone)</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="13:2"><input checked="checked" id="__tabbed_13_1" name="__tabbed_13" type="radio"><input id="__tabbed_13_2" name="__tabbed_13" type="radio"><div class="tabbed-labels"><label for="__tabbed_13_1">docker compose (Plugin)</label><label for="__tabbed_13_2">docker-compose (Standalone)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>--tail<span class="o">=</span><span class="m">200</span><span class="w"> </span>acme-mailcow
@@ -5972,6 +6085,7 @@ docker restart $(docker ps -qaf name=dovecot-mailcow)
 </div>
 </div>
 </div>
+<p>The log in the mailcow UI under <code>System &gt; Information &gt; Logs &gt; ACME</code> only shows short messages. The answers of ACME services and DNS APIs are only in the container log.</p>
 <p>To check if nginx serves the correct certificate, simply use a browser of your choice and check the displayed certificate.</p>
 <p>To check the certificate served by Postfix, Dovecot and Nginx we will use <code>openssl</code>:</p>
 <div class="highlight"><pre><span></span><code># Connect via SMTP STARTTLS (587)
@@ -6011,7 +6125,7 @@ bash<span class="w"> </span>helper-scripts/expiry-dates.sh
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="April 23, 2026 20:18:45 CEST">2026-04-23 20:18:45</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 16, 2026 16:10:33 CET">2026-12-16 16:10:33</span>
   </span>
 
     
