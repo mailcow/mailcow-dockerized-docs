@@ -50,6 +50,15 @@ Before enabling DNS-01 challenge, ensure you have:
 
 ## Configuration
 
+### In the mailcow UI
+
+Under `System > Configuration > Services > ACME`, choose `DNS` as validation method, then the DNS provider, and enter its access data. The fields are named like the variables in the acme.sh guide of the provider. Values must not contain spaces, `'` or `\`. Saved secrets are not shown again, a new value replaces them. DNS validation also needs the `Contact email` under `Certificate authority`. The changes apply right away.
+
+The UI offers the DNS APIs of acme.sh whose fields mailcow has reviewed. For a DNS API or a value the UI does not offer, use `mailcow.conf` and `dns-01.conf` as described in the steps below.
+
+!!! info "UI or dns-01.conf"
+    The access data come either from the UI or from `data/conf/acme/dns-01.conf`, never from both. As long as access data are saved in the UI, the acme container does not read `dns-01.conf`. `Reset to mailcow.conf` removes them from the UI, then `dns-01.conf` applies again.
+
 ### Step 1: Enable DNS Challenge in mailcow.conf
 
 Edit `/opt/mailcow-dockerized/mailcow.conf` and add or modify these parameters:
@@ -115,11 +124,14 @@ Watch the logs to verify DNS challenge is working:
     docker-compose logs -f acme-mailcow
     ```
 
+!!! info "Key type"
+    DNS-01 certificates use the key type of `ACME_KEY_TYPE`, see [Key type](firststeps-ssl.md#key-type). Certificates from before keep their ECDSA key after the update.
+
 ---
 
 ## Supported DNS Providers
 
-mailcow uses acme.sh DNS API plugins. Over 150 providers are supported.
+mailcow uses acme.sh DNS API plugins. Over 150 providers are supported. Most of them can be set up in the [mailcow UI](#in-the-mailcow-ui), all of them with `ACME_DNS_PROVIDER` and `dns-01.conf`.
 
 ### Tier 1: Fully Tested & Recommended
 

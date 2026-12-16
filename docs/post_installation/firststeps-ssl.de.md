@@ -16,7 +16,7 @@ Nur Namen, die validiert werden können, werden als SAN hinzugefügt.
 
 Für jede Domain, die Sie entfernen, wird das Zertifikat verschoben und ein neues Zertifikat angefordert. Es ist nicht möglich, Domains in einem Zertifikat zu behalten, wenn wir nicht in der Lage sind, die Challenge für diese zu validieren.
 
-Wenn Sie den ACME-Client neu starten wollen, verwenden Sie den folgenden Befehl:
+Erneut starten lässt sich der ACME-Client mit `Jetzt prüfen` in der [mailcow UI](#einstellungen-in-der-mailcow-ui) oder mit dem folgenden Befehl:
 
 === "docker compose (Plugin)"
 
@@ -43,6 +43,19 @@ Wenn Sie den ACME-Client neu starten wollen, verwenden Sie den folgenden Befehl:
     ``` bash
     docker-compose logs --tail=200 -f acme-mailcow
     ```
+
+### Einstellungen in der mailcow UI
+
+Die Zertifikate und die Einstellungen des ACME-Clients gibt es auch in der mailcow UI unter `System > Konfiguration > Services > ACME`:
+
+- die Zertifikate mit Namen, Schlüsseltyp, Aussteller und Ablaufdatum, dazu `Jetzt prüfen`, das den ACME-Client sofort startet
+- die Zertifizierungsstelle: Let's Encrypt oder ein [eigener ACME-Dienst](#eigener-acme-dienst)
+- die Prüfung: HTTP oder [DNS](firststeps-ssl-dns.md) mit DNS-Anbieter und Zugangsdaten
+- die Namen im Zertifikat und der [Schlüsseltyp](#schlusseltyp)
+
+Die Abschnitte dieser Seite nennen die Variablen in `mailcow.conf`. Ein in der UI gespeicherter Wert überschreibt den aus `mailcow.conf` und gilt sofort, ohne `docker compose up -d`. Solange ein Wert in der UI gesetzt ist, wirkt eine Änderung in `mailcow.conf` nicht. `Auf mailcow.conf zurücksetzen` unten auf der Seite nimmt alle in der UI gesetzten Werte wieder heraus.
+
+`SKIP_LETS_ENCRYPT` lässt sich nur in `mailcow.conf` setzen.
 
 ### Zusätzliche Domain-Namen
 
@@ -127,7 +140,7 @@ Um eine Erneuerung zu erzwingen, müssen Sie eine Datei namens `force_renew` ers
     docker-compose logs --tail=200 -f acme-mailcow
     ```
 
-Die Datei wird automatisch gelöscht.
+Die Datei wird automatisch gelöscht. Statt des Neustarts reicht nach dem Anlegen der Datei auch `Jetzt prüfen` in der UI.
 
 ### Validierungsfehler und wie man die Validierung überspringt
 
@@ -230,6 +243,46 @@ Die folgenden Zertifikate werden generiert:
 - `mail.domain1.tld, autoconfig.domain1.tld, autodiscover.domain1.tld` -> individuelles Zertifikat für domain1.tld, kann von Clients ohne SNI-Unterstützung nicht verwendet werden
 - `mail.domain2.tld, autoconfig.domain2.tld, autodiscover.domain2.tld` -> individuelles Zertifikat für domain2.tld, kann von Clients ohne SNI-Unterstützung nicht verwendet werden
 
+### Schlüsseltyp
+
+mailcow fordert die Zertifikate entweder mit einem ECDSA-Schlüssel (P-256) oder mit einem RSA-Schlüssel (4096 Bit) an. Den Typ legt `ACME_KEY_TYPE` in `mailcow.conf` fest, die UI unter `System > Konfiguration > Services > ACME` kann ihn überschreiben:
+
+| Installation | `ACME_KEY_TYPE` |
+| --- | --- |
+| Neuinstallation | `ecdsa` |
+| Update | Typ des bisherigen Zertifikats: `rsa` bei HTTP-01, `ecdsa` bei [DNS-01](firststeps-ssl-dns.md) |
+
+Ein Update ändert die Zertifikate nicht.
+
+ECDSA hat kleinere und schnellere Handshakes. Manche älteren Geräte, z. B. Scanner, die Mails versenden, können nur RSA. Kann sich ein solches Gerät nicht mehr verbinden, hilft der Wechsel auf `rsa`.
+
+mailcow behält je Typ einen Schlüssel und ersetzt ihn nie. Ein Wechsel des Schlüsseltyps fordert die Zertifikate für den Schlüssel des anderen Typs neu an, ein Wechsel zurück nutzt wieder den bisherigen Schlüssel.
+
+!!! warning "DANE"
+    Mit DANE muss ein TLSA-Eintrag für `_25._tcp.MAILCOW_HOSTNAME` zu dem Schlüssel passen, den der Server ausliefert. Der DNS-Check einer Domain in der mailcow UI zeigt die TLSA-Einträge beider Schlüssel, den des anderen Schlüssels als optional. Sind beide Einträge veröffentlicht, lässt sich der Schlüsseltyp jederzeit wechseln.
+
+    Wechsel des Schlüsseltyps mit DANE:
+
+    1. Den TLSA-Eintrag des anderen Schlüssels zusätzlich zum bestehenden Eintrag veröffentlichen.
+    2. Warten, bis die TTL des TLSA-Eintrags abgelaufen ist.
+    3. Den Schlüsseltyp wechseln.
+
+    Gibt es für den Hostnamen TLSA-Einträge, aber keiner passt zum anderen Schlüssel, warnt die UI vor dem Wechsel.
+
+Eine Änderung in der UI gilt sofort. Nach einer Änderung in `mailcow.conf` wird sie so übernommen:
+
+=== "docker compose (Plugin)"
+
+    ``` bash
+    docker compose up -d
+    ```
+
+=== "docker-compose (Standalone)"
+
+    ``` bash
+    docker-compose up -d
+    ```
+
 ### Ein eigenes Zertifikat verwenden
 
 Stellen Sie sicher, dass Sie mailcows internen LE-Client deaktivieren (siehe oben).
@@ -250,7 +303,7 @@ Siehe [Post-Hook-Skript für Nicht-mailcow-ACME-Clients](./reverse-proxy/r_p.de.
 
 ### Test gegen das ACME-Verzeichnis
 
-Bearbeiten Sie `mailcow.conf` und fügen Sie `LE_STAGING=y` hinzu.
+Bearbeiten Sie `mailcow.conf` und fügen Sie `LE_STAGING=y` hinzu. In der UI dafür `Eigener ACME-Dienst` mit der Directory-URL `https://acme-staging-v02.api.letsencrypt.org/directory` wählen. Clients vertrauen diesen Testzertifikaten nicht.
 
 Führen Sie den folgenden Befehl aus, um Ihre Änderungen zu aktivieren:
 
@@ -266,17 +319,33 @@ Führen Sie den folgenden Befehl aus, um Ihre Änderungen zu aktivieren:
     docker-compose up -d
     ```
 
-### Benutzerdefinierte Verzeichnis-URL
+### Eigener ACME-Dienst
 
-Editieren Sie `mailcow.conf` und fügen Sie die entsprechende Verzeichnis-URL in die neue Variable `DIRECTORY_URL` ein:
+Statt bei Let's Encrypt kann mailcow die Zertifikate auch bei einem anderen ACME-Dienst anfordern, z. B. bei der Zertifizierungsstelle eines Unternehmens. Die Prüfung per HTTP und per DNS funktioniert auch dort.
+
+In der UI unter `System > Konfiguration > Services > ACME` als Anbieter `Eigener ACME-Dienst` wählen und eintragen:
+
+- `Directory-URL`: https-URL des ACME-Verzeichnisses
+- `EAB-Key-ID` und `EAB-HMAC-Key`: nur wenn der ACME-Dienst eine externe Kontobindung verlangt
+- `CA-Zertifikat`: nur wenn der ACME-Dienst ein Zertifikat einer eigenen CA nutzt, deren Root-Zertifikat im PEM-Format
+
+Viele ACME-Dienste brauchen außerdem die Kontakt-E-Mail (`ACME_ACCOUNT_EMAIL`).
+
+In `mailcow.conf` heißen dieselben Einstellungen:
 
 ```
-DIRECTORY_URL=https://acme-custom-v9000.api.letsencrypt.org/directory
+DIRECTORY_URL=https://acme.example.org/directory
+ACME_EAB_KID=
+ACME_EAB_HMAC_KEY=
 ```
 
-Sie können `LE_STAGING` nicht mit `DIRECTORY_URL` verwenden. Wenn beide gesetzt sind, wird nur `LE_STAGING` verwendet.
+Das Root-Zertifikat einer eigenen CA kommt nach `data/conf/acme/ca.pem`. Der acme-Container vertraut ihm zusätzlich zu den öffentlichen CAs, und nur bei einem eigenen ACME-Dienst.
 
-Führen Sie den folgenden Befehl aus, um Ihre Änderungen zu aktivieren:
+`LE_STAGING` lässt sich nicht zusammen mit `DIRECTORY_URL` verwenden. Sind beide gesetzt, gilt nur `LE_STAGING`.
+
+mailcow erneuert ein Zertifikat, wenn noch ein Drittel seiner Laufzeit übrig ist, frühestens 30 Tage vor dem Ablauf. Kurzlebige Zertifikate eines eigenen ACME-Dienstes werden so ebenfalls rechtzeitig erneuert.
+
+Nach einer Änderung in `mailcow.conf` werden die Änderungen so übernommen:
 
 === "docker compose (Plugin)"
 
@@ -314,6 +383,8 @@ Führen Sie den folgenden Befehl aus, um herauszufinden, warum eine Validierung 
     ``` bash
     docker-compose logs --tail=200 acme-mailcow
     ```
+
+Das Protokoll in der mailcow UI unter `System > Information > Protokolle > ACME` zeigt nur kurze Meldungen. Die Antworten von ACME-Diensten und DNS-APIs stehen nur im Container-Log.
 
 Um zu überprüfen, ob nginx das richtige Zertifikat verwendet, benutzen Sie einfach einen Browser Ihrer Wahl und überprüfen Sie das angezeigte Zertifikat.
 
