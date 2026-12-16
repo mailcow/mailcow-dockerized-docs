@@ -5351,17 +5351,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#optional-rechtschreibprufung" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Optional: Rechtschreibprüfung
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#mime-typ-zuordnungen-installieren" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5930,17 +5919,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#optional-rechtschreibprufung" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Optional: Rechtschreibprüfung
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#mime-typ-zuordnungen-installieren" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6452,12 +6430,6 @@ docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </spa
 docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="w"> </span>-f<span class="w"> </span><span class="nv">name</span><span class="o">=</span>php-fpm-mailcow<span class="w"> </span>-q<span class="k">)</span><span class="w"> </span>chown<span class="w"> </span>root:www-data<span class="w"> </span>/web/rc/config
 docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="w"> </span>-f<span class="w"> </span><span class="nv">name</span><span class="o">=</span>php-fpm-mailcow<span class="w"> </span>-q<span class="k">)</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">750</span><span class="w"> </span>/web/rc/logs<span class="w"> </span>/web/rc/temp<span class="w"> </span>/web/rc/config
 </code></pre></div>
-<h3 id="optional-rechtschreibprufung">Optional: Rechtschreibprüfung<a class="headerlink" href="#optional-rechtschreibprufung" title="Permanent link">¶</a></h3>
-<p>Falls Sie Rechtschreibprüfungsfunktionen benötigen, erstellen Sie eine Datei <code>data/hooks/phpfpm/aspell.sh</code> mit folgendem Inhalt und setzen Sie die Berechtigung mit <code>chmod +x data/hooks/phpfpm/aspell.sh</code>. Dies installiert eine lokale Rechtschreibprüfung. Beachten Sie, dass die meisten modernen Webbrowser eine integrierte Rechtschreibprüfung haben, sodass Sie dies möglicherweise nicht benötigen.</p>
-<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/bash</span>
-apk<span class="w"> </span>update
-apk<span class="w"> </span>add<span class="w"> </span>aspell-en<span class="w"> </span><span class="c1"># oder eine andere Sprache</span>
-</code></pre></div>
 <h3 id="mime-typ-zuordnungen-installieren">MIME-Typ-Zuordnungen installieren<a class="headerlink" href="#mime-typ-zuordnungen-installieren" title="Permanent link">¶</a></h3>
 <p>Laden Sie die Datei <code>mime.types</code> herunter, da sie nicht im php-fpm-Container enthalten ist.</p>
 <div class="highlight"><pre><span></span><code>wget<span class="w"> </span>-O<span class="w"> </span>data/web/rc/config/mime.types<span class="w"> </span>http://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types
@@ -6480,7 +6452,6 @@ docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </spa
 <li>Das <code>acl</code>-Plugin ermöglicht die Verwaltung von Zugriffssteuerungslisten für IMAP-Ordner, einschließlich der Möglichkeit, IMAP-Ordner für andere Benutzer freizugeben.</li>
 <li>Das <code>markasjunk</code>-Plugin fügt Schaltflächen hinzu, um ausgewählte Nachrichten als Spam zu markieren (oder Nachrichten im Spam-Ordner als Nicht-Spam zu markieren) und verschiebt sie in den Spam-Ordner oder zurück in den Posteingang. Die in mailcow enthaltenen Sieve-Filter sorgen dafür, dass diese Aktion ein Lernen als Spam/Ham in rspamd auslöst, sodass keine weitere Konfiguration des Plugins erforderlich ist.</li>
 <li>Das <code>zipdownload</code>-Plugin ermöglicht das Herunterladen mehrerer Nachrichtenanhänge oder Nachrichten als ZIP-Datei.</li>
-<li>Wenn Sie die Rechtschreibprüfung im obigen Schritt nicht installiert haben, entfernen Sie den Parameter <code>spellcheck_engine</code>.</li>
 </ul>
 <div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOCONFIG &gt;data/web/rc/config/config.inc.php</span>
 <span class="s">&lt;?php</span>
@@ -6500,7 +6471,6 @@ docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </spa
 <span class="s">  'markasjunk',</span>
 <span class="s">  'zipdownload',</span>
 <span class="s">];</span>
-<span class="s">\$config['spellcheck_engine'] = 'aspell';</span>
 <span class="s">\$config['mime_types'] = '/web/rc/config/mime.types';</span>
 <span class="s">\$config['enable_installer'] = true;</span>
 
@@ -7104,7 +7074,7 @@ können Sie die Roundcube-Tabellen aus der mailcow-Datenbank mit folgendem Befeh
     <span class="md-icon" title="Letztes Update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4. November 2026 21:26:02 CET">2026-11-04 21:26:02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="23. November 2026 12:21:34 CET">2026-11-23 12:21:34</span>
   </span>
 
     
