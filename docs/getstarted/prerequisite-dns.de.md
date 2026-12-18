@@ -84,6 +84,7 @@ Hier finden Sie einige Tools, mit denen Sie Ihre DNS-Konfiguration überprüfen 
 - [Email Spam Tester](https://email-spam-tester.com/) (DKIM, DMARC, SPF, RBL, Inbox-Platzierung bei Gmail, Yahoo, AOL)
 - [DMARC-Analysator](https://www.dmarcanalyzer.com/spf/checker/) (DMARC, SPF)
 - [DomainCanary](https://domaincanary.com/tools/spf-dkim-dmarc-checker) (DMARC, SPF, DKIM)
+- [Ironfang DMARC Checker](https://ironfang.com/tools/dmarc-checker) (DMARC-Richtlinie, Validierung des DNS-Eintrags, Autorisierung externer Berichtsempfänger)
 - [OwnersLift Email Deliverability Checker](https://ownerslift.com/tools/email-deliverability-checker) (DKIM, DMARC, SPF, MX)
 - [MultiRBL.valli.org](http://multirbl.valli.org/) (DNSBL, RBL, FCrDNS)
 
