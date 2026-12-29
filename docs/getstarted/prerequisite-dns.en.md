@@ -86,6 +86,7 @@ Here are some tools you can use to verify your DNS configuration:
 - [DomainCanary](https://domaincanary.com/tools/spf-dkim-dmarc-checker) (DMARC, SPF, DKIM)
 - [Ironfang DMARC Checker](https://ironfang.com/tools/dmarc-checker) (DMARC policy, record validation, external report authorisation)
 - [OwnersLift Email Deliverability Checker](https://ownerslift.com/tools/email-deliverability-checker) (DKIM, DMARC, SPF, MX)
+- [QuorumProof Domain Security Audit](https://quorumproof.com/tools/domain-security-audit/) (DMARC, SPF, DNSSEC, CAA, TLS-RPT)
 - [MultiRBL.valli.org](http://multirbl.valli.org/) (DNSBL, RBL, FCrDNS)
 
 ## Misc
