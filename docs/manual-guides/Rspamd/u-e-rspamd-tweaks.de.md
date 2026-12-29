@@ -121,3 +121,42 @@ Starten Sie Rspamd neu:
     ``` bash
     docker-compose restart rspamd-mailcow
     ```
+
+---
+
+## Domain-Reputation von Bannwerk aktivieren
+
+Rspamd enthält ab Version 4.3.2 die Regel `BSNREP`, die standardmäßig deaktiviert ist. Sie fragt die Domain aus dem From-Header in der Reputationszone von [Bannwerk](https://bannwerk.de/) ab, einem Drittanbieter-Dienst der BSNSoft Solutions GmbH aus Deutschland.
+
+Um sie zu aktivieren, fügen Sie in `data/conf/rspamd/local.d/rbl.conf` innerhalb von `rbls { }` folgenden Block ein:
+
+```
+  BSNREP {
+    enabled = true;
+    rbl = "dnsbl.bannwerk.de";
+    exclude_users = true;
+    exclude_local = true;
+  }
+```
+
+Die letzten beiden Zeilen nehmen E-Mails von angemeldeten Benutzern und aus lokalen Netzen aus.
+
+Starten Sie Rspamd neu:
+=== "docker compose (Plugin)"
+
+    ``` bash
+    docker compose restart rspamd-mailcow
+    ```
+
+=== "docker-compose (Standalone)"
+
+    ``` bash
+    docker-compose restart rspamd-mailcow
+    ```
+
+**Bewertung:** `BSNREP_MEDIUM`, `BSNREP_LOW` und `BSNREP_BAD` geben 1, 4 und 6 Punkte. Besteht die E-Mail die SPF-, DKIM- oder DMARC-Prüfung, vergibt mailcow 2 weitere Punkte (`BAD_REP_POLICIES`). `BSNREP_BAD` kann damit allein den Standard-Schwellenwert `add_header` von 8 erreichen und eine Nachricht in den Junk-Ordner verschieben. Um das Gewicht zu senken, ändern Sie den Wert des Symbols in der Rspamd-Oberfläche.
+
+**Abfragelimit:** Ohne Konto sind 100 Abfragen pro Stunde und IP-Adresse kostenlos. Abfragen über dem Limit werden mit NXDOMAIN beantwortet. Rspamd behandelt diese Domains dann als nicht gelistet, eine Fehlermeldung erscheint nicht. Eine kostenlose [Registrierung](https://bannwerk.de/signup) erhöht das Limit auf 1.000 Abfragen pro Stunde und 5.000 pro Tag.
+
+!!! warning "Achtung"
+    Die Absenderdomains eingehender E-Mails werden an einen Drittanbieter übermittelt. Bannwerk speichert jede Abfrage zusammen mit der IP-Adresse Ihres DNS-Resolvers 30 Tage lang. Siehe [Datenschutzerklärung](https://bannwerk.de/privacy).

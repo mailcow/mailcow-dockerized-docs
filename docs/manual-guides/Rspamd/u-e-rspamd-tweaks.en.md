@@ -120,3 +120,42 @@ Restart Rspamd:
     ``` bash
     docker-compose restart rspamd-mailcow
     ```
+
+---
+
+## Enable the Bannwerk domain reputation
+
+Rspamd 4.3.2 and later includes the rule `BSNREP`, which is disabled by default. It looks up the domain of the From header in the reputation zone of [Bannwerk](https://bannwerk.de/), a third-party service run by BSNSoft Solutions GmbH in Germany.
+
+To enable it, add the following block inside `rbls { }` in `data/conf/rspamd/local.d/rbl.conf`:
+
+```
+  BSNREP {
+    enabled = true;
+    rbl = "dnsbl.bannwerk.de";
+    exclude_users = true;
+    exclude_local = true;
+  }
+```
+
+The last two lines skip mail from authenticated users and local networks.
+
+Restart Rspamd:
+=== "docker compose (Plugin)"
+
+    ``` bash
+    docker compose restart rspamd-mailcow
+    ```
+
+=== "docker-compose (Standalone)"
+
+    ``` bash
+    docker-compose restart rspamd-mailcow
+    ```
+
+**Scoring:** `BSNREP_MEDIUM`, `BSNREP_LOW` and `BSNREP_BAD` add 1, 4 and 6 points. If the mail passes SPF, DKIM or DMARC, mailcow adds another 2 points (`BAD_REP_POLICIES`). `BSNREP_BAD` can therefore reach the default `add_header` threshold of 8 on its own and move a message to the Junk folder. To lower its weight, change the score of the symbol in the Rspamd UI.
+
+**Query limit:** Without an account, 100 queries per hour and IP address are free. Queries above the limit are answered with NXDOMAIN, so Rspamd treats these domains as not listed and you will not see an error. A free [registration](https://bannwerk.de/signup) raises the limit to 1,000 queries per hour and 5,000 per day.
+
+!!! warning
+    The sender domains of incoming mail are sent to a third party. Bannwerk stores each query together with the IP address of your DNS resolver for 30 days. See the [privacy policy](https://bannwerk.de/privacy/en).
