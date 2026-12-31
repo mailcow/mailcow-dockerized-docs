@@ -1278,6 +1278,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#schlusselaustausch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schlüsselaustausch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ein-eigenes-zertifikat-verwenden" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5703,6 +5714,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#schlusselaustausch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schlüsselaustausch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ein-eigenes-zertifikat-verwenden" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5995,7 +6017,7 @@ Sie sollten sicherstellen, dass diese Clients den <code>MAILCOW_HOSTNAME</code> 
 <li><code>mail.domain2.tld, autoconfig.domain2.tld, autodiscover.domain2.tld</code> -&gt; individuelles Zertifikat für domain2.tld, kann von Clients ohne SNI-Unterstützung nicht verwendet werden</li>
 </ul>
 <h3 id="schlusseltyp">Schlüsseltyp<a class="headerlink" href="#schlusseltyp" title="Permanent link">¶</a></h3>
-<p>mailcow fordert die Zertifikate entweder mit einem ECDSA-Schlüssel (P-256) oder mit einem RSA-Schlüssel (4096 Bit) an. Den Typ legt <code>ACME_KEY_TYPE</code> in <code>mailcow.conf</code> fest, die UI unter <code>System &gt; Konfiguration &gt; Services &gt; ACME</code> kann ihn überschreiben:</p>
+<p>mailcow fordert die Zertifikate entweder mit einem ECDSA-Schlüssel (P-384) oder mit einem RSA-Schlüssel (4096 Bit) an. Den Typ legt <code>ACME_KEY_TYPE</code> in <code>mailcow.conf</code> fest, die UI unter <code>System &gt; Konfiguration &gt; Services &gt; ACME</code> kann ihn überschreiben:</p>
 <table>
 <thead>
 <tr>
@@ -6016,7 +6038,7 @@ Sie sollten sicherstellen, dass diese Clients den <code>MAILCOW_HOSTNAME</code> 
 </table>
 <p>Ein Update ändert die Zertifikate nicht.</p>
 <p>ECDSA hat kleinere und schnellere Handshakes. Manche älteren Geräte, z. B. Scanner, die Mails versenden, können nur RSA. Kann sich ein solches Gerät nicht mehr verbinden, hilft der Wechsel auf <code>rsa</code>.</p>
-<p>mailcow behält je Typ einen Schlüssel und ersetzt ihn nie. Ein Wechsel des Schlüsseltyps fordert die Zertifikate für den Schlüssel des anderen Typs neu an, ein Wechsel zurück nutzt wieder den bisherigen Schlüssel.</p>
+<p>mailcow behält je Typ einen Schlüssel und ersetzt ihn nie, auch vorhandene ECDSA-Schlüssel auf P-256 nicht. Ein Wechsel des Schlüsseltyps fordert die Zertifikate für den Schlüssel des anderen Typs neu an, ein Wechsel zurück nutzt wieder den bisherigen Schlüssel.</p>
 <div class="admonition warning">
 <p class="admonition-title">DANE</p>
 <p>Mit DANE muss ein TLSA-Eintrag für <code>_25._tcp.MAILCOW_HOSTNAME</code> zu dem Schlüssel passen, den der Server ausliefert. Der DNS-Check einer Domain in der mailcow UI zeigt die TLSA-Einträge beider Schlüssel, den des anderen Schlüssels als optional. Sind beide Einträge veröffentlicht, lässt sich der Schlüsseltyp jederzeit wechseln.</p>
@@ -6041,6 +6063,21 @@ Sie sollten sicherstellen, dass diese Clients den <code>MAILCOW_HOSTNAME</code> 
 </div>
 </div>
 </div>
+<h3 id="schlusselaustausch">Schlüsselaustausch<a class="headerlink" href="#schlusselaustausch" title="Permanent link">¶</a></h3>
+<p>Postfix (SMTP), Dovecot (IMAP, POP3, ManageSieve) und nginx (HTTPS) bevorzugen mit TLS 1.3 den hybriden Post-Quanten-Schlüsselaustausch <code>X25519MLKEM768</code>. Er kombiniert X25519 mit ML-KEM-768, eine aufgezeichnete Verbindung bleibt also geschützt, solange eines der beiden Verfahren nicht gebrochen ist. Clients ohne Unterstützung nutzen einen klassischen Schlüsselaustausch wie <code>X25519</code>, <code>P-256</code> oder <code>P-384</code>, dafür ist nichts einzustellen.</p>
+<p>Beim Versand an andere Server nutzt Postfix <code>X25519MLKEM768</code>, wenn der empfangende Server es anfordert.</p>
+<p>Prüfen lässt sich das mit OpenSSL ab Version 3.5:</p>
+<div class="highlight"><pre><span></span><code># SMTP STARTTLS (587), für Port 25 genauso
+openssl s_client -starttls smtp -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:587 &lt;/dev/null
+# IMAP (993)
+openssl s_client -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:993 &lt;/dev/null
+</code></pre></div>
+<p>Die Ausgabe enthält dann <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. Bricht die Verbindung ab, bietet der Dienst <code>X25519MLKEM768</code> nicht an.</p>
+<p>Eine eigene Liste der Gruppen für den Schlüsselaustausch sollte <code>X25519MLKEM768</code> an erster Stelle behalten:</p>
+<ul>
+<li>Postfix: <code>tls_eecdh_auto_curves</code> in der <a href="../../manual-guides/Postfix/u_e-postfix-extra_cf/">extra.cf</a>. mailcow setzt <code>?X25519MLKEM768:DEFAULT</code>, den Standard von Postfix 3.11.</li>
+<li>Dovecot: <code>ssl_curve_list</code> in der <a href="../../manual-guides/Dovecot/u_e-dovecot-extra_conf/">extra.conf</a>. Ohne Wert nutzt Dovecot die Standardwerte von OpenSSL, die <code>X25519MLKEM768</code> bevorzugen.</li>
+</ul>
 <h3 id="ein-eigenes-zertifikat-verwenden">Ein eigenes Zertifikat verwenden<a class="headerlink" href="#ein-eigenes-zertifikat-verwenden" title="Permanent link">¶</a></h3>
 <p>Stellen Sie sicher, dass Sie mailcows internen LE-Client deaktivieren (siehe oben).</p>
 <p>Um Ihre eigenen Zertifikate zu verwenden, speichern Sie einfach das kombinierte Zertifikat (mit dem Zertifikat und der zwischengeschalteten CA/CA, falls vorhanden) unter <code>data/assets/ssl/cert.pem</code> und den entsprechenden Schlüssel unter <code>data/assets/ssl/key.pem</code>.</p>
@@ -6155,7 +6192,7 @@ bash<span class="w"> </span>helper-scripts/expiry-dates.sh
     <span class="md-icon" title="Letztes Update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="16. Dezember 2026 16:10:33 CET">2026-12-16 16:10:33</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="31. Dezember 2026 10:02:32 CET">2026-12-31 10:02:32</span>
   </span>
 
     

@@ -1276,6 +1276,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#key-exchange" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key exchange
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-to-use-your-own-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5701,6 +5712,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#key-exchange" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key exchange
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-to-use-your-own-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5993,7 +6015,7 @@ You should make sure these clients use the <code>MAILCOW_HOSTNAME</code> for sec
 <li><code>mail.domain2.tld, autoconfig.domain2.tld, autodiscover.domain2.tld</code> -&gt; individual certificate for domain2.tld, cannot be used by clients without SNI support</li>
 </ul>
 <h3 id="key-type">Key type<a class="headerlink" href="#key-type" title="Permanent link">¶</a></h3>
-<p>mailcow requests its certificates either with an ECDSA key (P-256) or with an RSA key (4096 bit). <code>ACME_KEY_TYPE</code> in <code>mailcow.conf</code> sets the type, the UI under <code>System &gt; Configuration &gt; Services &gt; ACME</code> can override it:</p>
+<p>mailcow requests its certificates either with an ECDSA key (P-384) or with an RSA key (4096 bit). <code>ACME_KEY_TYPE</code> in <code>mailcow.conf</code> sets the type, the UI under <code>System &gt; Configuration &gt; Services &gt; ACME</code> can override it:</p>
 <table>
 <thead>
 <tr>
@@ -6014,7 +6036,7 @@ You should make sure these clients use the <code>MAILCOW_HOSTNAME</code> for sec
 </table>
 <p>An update does not change the certificates.</p>
 <p>ECDSA gives smaller and faster handshakes. Some older devices, for example scanners that send mail, only support RSA. If such a device cannot connect anymore, switch to <code>rsa</code>.</p>
-<p>mailcow keeps one key of each type and never replaces them. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.</p>
+<p>mailcow keeps one key of each type and never replaces them, this includes existing ECDSA keys on P-256. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.</p>
 <div class="admonition warning">
 <p class="admonition-title">DANE</p>
 <p>With DANE, a TLSA record for <code>_25._tcp.MAILCOW_HOSTNAME</code> must match the key the server presents. The DNS check of a domain in the mailcow UI shows the TLSA records of both keys, the one of the other key as optional. With both records published, the key type can be switched at any time.</p>
@@ -6039,6 +6061,21 @@ You should make sure these clients use the <code>MAILCOW_HOSTNAME</code> for sec
 </div>
 </div>
 </div>
+<h3 id="key-exchange">Key exchange<a class="headerlink" href="#key-exchange" title="Permanent link">¶</a></h3>
+<p>Postfix (SMTP), Dovecot (IMAP, POP3, ManageSieve) and nginx (HTTPS) prefer the hybrid post-quantum key exchange <code>X25519MLKEM768</code> with TLS 1.3. It combines X25519 with ML-KEM-768, so a recorded connection stays protected as long as one of the two methods is not broken. Clients without support use a classic key exchange such as <code>X25519</code>, <code>P-256</code> or <code>P-384</code>, nothing has to be configured for them.</p>
+<p>For outgoing mail, Postfix uses <code>X25519MLKEM768</code> when the receiving server asks for it.</p>
+<p>To check it, use OpenSSL 3.5 or newer:</p>
+<div class="highlight"><pre><span></span><code># SMTP STARTTLS (587), the same for port 25
+openssl s_client -starttls smtp -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:587 &lt;/dev/null
+# IMAP (993)
+openssl s_client -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:993 &lt;/dev/null
+</code></pre></div>
+<p>The output then contains <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. If the connection fails, the service does not offer <code>X25519MLKEM768</code>.</p>
+<p>An own list of key exchange groups should keep <code>X25519MLKEM768</code> in first place:</p>
+<ul>
+<li>Postfix: <code>tls_eecdh_auto_curves</code> in <a href="../../manual-guides/Postfix/u_e-postfix-extra_cf/">extra.cf</a>. mailcow sets <code>?X25519MLKEM768:DEFAULT</code>, the default of Postfix 3.11.</li>
+<li>Dovecot: <code>ssl_curve_list</code> in <a href="../../manual-guides/Dovecot/u_e-dovecot-extra_conf/">extra.conf</a>. Without a value, Dovecot uses the OpenSSL defaults, which prefer <code>X25519MLKEM768</code>.</li>
+</ul>
 <h3 id="how-to-use-your-own-certificate">How to use your own certificate<a class="headerlink" href="#how-to-use-your-own-certificate" title="Permanent link">¶</a></h3>
 <p>Make sure you disable mailcows internal LE client (see above).</p>
 <p>To use your own certificates, just save the combined certificate (containing the certificate and intermediate CA/CA if any) to <code>data/assets/ssl/cert.pem</code> and the corresponding key to <code>data/assets/ssl/key.pem</code>.</p>
@@ -6153,7 +6190,7 @@ bash<span class="w"> </span>helper-scripts/expiry-dates.sh
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 16, 2026 16:10:33 CET">2026-12-16 16:10:33</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 10:02:32 CET">2026-12-31 10:02:32</span>
   </span>
 
     
