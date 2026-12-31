@@ -109,21 +109,40 @@ You can hook into the update mechanism by adding scripts called `pre_commit_hook
 
 **stable (stable updates)**: These updates are suitable for productive usage. They appear in a cycle of at least 1x per month.
 
-**legacy**: These updates were based on the 2025-02 mailcow. Support ended in February 2026.
+**legacy**: These updates stay on mailcow 2026-12c and only contain security fixes, until 31 July 2027. See [Get Legacy Updates](#get-legacy-updates).
 
 **nightly (unstable updates)**: These updates are **NOT** suitable for production use and are for testing only. The nightly updates are ahead of the stable updates, since in these updates we test newer and more extensive features before they go live for all users.
 
 ## Get Legacy Updates
 ### Info about the Legacy Updates
-Since the 2025-03 update, it is possible to obtain updates for the legacy version. This version is based on mailcow 2025-02 and will only receive security updates.
+The legacy version is for existing installations that should not be updated to newer versions yet. It stays on mailcow 2026-12c and only receives security fixes, no new features and no other bug fixes.
 
 !!! danger "Attention"
-    Support for the legacy version ended in **February 2026**
+    - Security fixes are available until **31 July 2027**. Switch back to the stable updates before that date.
+    - There is no way back from a newer version: `update.sh` refuses the switch to legacy once mailcow is newer than 2026-12c.
+    - `./update.sh --force` does not ask before a major update. If updates run automatically, switch to legacy first.
 
 ### How do I get legacy updates?
 To switch to the legacy updates, the update script must be executed:
 ```
 ./update.sh --legacy
+```
+
+This updates an older mailcow to 2026-12c. Local changes to the configuration are kept, as with every update. Later updates are installed with `./update.sh` as usual.
+
+Installations that already use the previous legacy version (mailcow 2025-02) get mailcow 2026-12c with their next update. `update.sh` lists the major versions in between and asks before it continues. Read the release notes of these versions first.
+
+To return to the stable updates:
+```
+./update.sh --stable
+```
+
+Local changes are kept, as with every update. `update.sh` also saves them in the folder `update_diffs`.
+
+### Legacy version on a new server
+To move an existing installation to a new server, clone the legacy branch and run `./generate_config.sh` in it:
+```
+git clone -b legacy https://github.com/mailcow/mailcow-dockerized
 ```
 
 ## Get Nightly Updates
