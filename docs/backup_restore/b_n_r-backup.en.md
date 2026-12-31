@@ -93,6 +93,15 @@ if [ $RESULT -ne 0 ]
 fi
 ```
 
+To also get an alert when the backup stops running altogether (cron not running, server down), create a heartbeat ("dead man's switch") check and report the exit code to it at the end of the script above (`curl` is already a mailcow prerequisite):
+
+```
+# report the result to the heartbeat check (0 = success, anything else = failure)
+curl -fsS -m 10 --retry 3 "https://hc-ping.com/your-uuid/${RESULT}" > /dev/null || true
+```
+
+The service alerts you when a non-zero exit code arrives, or when no ping arrives within the expected period (one day for `/etc/cron.daily`, plus some grace time). Any service with Healthchecks-style ping URLs works, for example [Healthchecks.io](https://healthchecks.io/) (also self-hostable) or [Heartbell](https://heartbell.dev/?ref=mailcow-docs).
+
 # Backup strategy with rsync and mailcow backup script
 
 Create the destination directory for mailcows helper script:

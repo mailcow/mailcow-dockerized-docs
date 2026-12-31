@@ -93,6 +93,15 @@ if [ $RESULT -ne 0 ]
 fi
 ```
 
+Um zusätzlich benachrichtigt zu werden, wenn das Backup gar nicht mehr läuft (Cron läuft nicht, Server ist aus), können Sie einen Heartbeat-Check ("Dead Man's Switch") anlegen und ihm am Ende des obigen Skripts den Exit-Code melden (`curl` gehört bereits zu den Voraussetzungen von mailcow):
+
+```
+# Ergebnis an den Heartbeat-Check melden (0 = Erfolg, alles andere = Fehler)
+curl -fsS -m 10 --retry 3 "https://hc-ping.com/your-uuid/${RESULT}" > /dev/null || true
+```
+
+Der Dienst benachrichtigt Sie, wenn ein Exit-Code ungleich Null ankommt oder innerhalb des erwarteten Zeitraums kein Ping eintrifft (ein Tag bei `/etc/cron.daily`, plus etwas Puffer). Jeder Dienst mit Ping-URLs im Stil von Healthchecks funktioniert, zum Beispiel [Healthchecks.io](https://healthchecks.io/) (auch selbst hostbar) oder [Heartbell](https://heartbell.dev/?ref=mailcow-docs).
+
 # Backup-Strategie mit rsync und mailcow Backup-Skript
 
 Erstellen Sie das Zielverzeichnis für mailcows Hilfsskript:
