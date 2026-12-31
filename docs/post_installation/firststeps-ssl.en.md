@@ -245,7 +245,7 @@ The following certificates will be generated:
 
 ### Key type
 
-mailcow requests its certificates either with an ECDSA key (P-256) or with an RSA key (4096 bit). `ACME_KEY_TYPE` in `mailcow.conf` sets the type, the UI under `System > Configuration > Services > ACME` can override it:
+mailcow requests its certificates either with an ECDSA key (P-384) or with an RSA key (4096 bit). `ACME_KEY_TYPE` in `mailcow.conf` sets the type, the UI under `System > Configuration > Services > ACME` can override it:
 
 | Installation | `ACME_KEY_TYPE` |
 | --- | --- |
@@ -256,7 +256,7 @@ An update does not change the certificates.
 
 ECDSA gives smaller and faster handshakes. Some older devices, for example scanners that send mail, only support RSA. If such a device cannot connect anymore, switch to `rsa`.
 
-mailcow keeps one key of each type and never replaces them. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.
+mailcow keeps one key of each type and never replaces them, this includes existing ECDSA keys on P-256. Switching the key type requests the certificates again for the key of the other type, switching back uses the previous key again.
 
 !!! warning "DANE"
     With DANE, a TLSA record for `_25._tcp.MAILCOW_HOSTNAME` must match the key the server presents. The DNS check of a domain in the mailcow UI shows the TLSA records of both keys, the one of the other key as optional. With both records published, the key type can be switched at any time.
@@ -282,6 +282,28 @@ A change in the UI applies right away. After changing `mailcow.conf`, apply it:
     ``` bash
     docker-compose up -d
     ```
+
+### Key exchange
+
+Postfix (SMTP), Dovecot (IMAP, POP3, ManageSieve) and nginx (HTTPS) prefer the hybrid post-quantum key exchange `X25519MLKEM768` with TLS 1.3. It combines X25519 with ML-KEM-768, so a recorded connection stays protected as long as one of the two methods is not broken. Clients without support use a classic key exchange such as `X25519`, `P-256` or `P-384`, nothing has to be configured for them.
+
+For outgoing mail, Postfix uses `X25519MLKEM768` when the receiving server asks for it.
+
+To check it, use OpenSSL 3.5 or newer:
+
+```
+# SMTP STARTTLS (587), the same for port 25
+openssl s_client -starttls smtp -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:587 </dev/null
+# IMAP (993)
+openssl s_client -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:993 </dev/null
+```
+
+The output then contains `Negotiated TLS1.3 group: X25519MLKEM768`. If the connection fails, the service does not offer `X25519MLKEM768`.
+
+An own list of key exchange groups should keep `X25519MLKEM768` in first place:
+
+- Postfix: `tls_eecdh_auto_curves` in [extra.cf](../manual-guides/Postfix/u_e-postfix-extra_cf.md). mailcow sets `?X25519MLKEM768:DEFAULT`, the default of Postfix 3.11.
+- Dovecot: `ssl_curve_list` in [extra.conf](../manual-guides/Dovecot/u_e-dovecot-extra_conf.md). Without a value, Dovecot uses the OpenSSL defaults, which prefer `X25519MLKEM768`.
 
 ### How to use your own certificate
 
