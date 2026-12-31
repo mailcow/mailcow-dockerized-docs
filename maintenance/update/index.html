@@ -744,6 +744,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#legacy-version-on-a-new-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legacy version on a new server
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5739,6 +5750,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#legacy-version-on-a-new-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legacy version on a new server
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5905,18 +5927,32 @@ docker-compose<span class="w"> </span>up<span class="w"> </span>-d
 </ul>
 <h2 id="update-variants">Update variants<a class="headerlink" href="#update-variants" title="Permanent link">¶</a></h2>
 <p><strong>stable (stable updates)</strong>: These updates are suitable for productive usage. They appear in a cycle of at least 1x per month.</p>
-<p><strong>legacy</strong>: These updates were based on the 2025-02 mailcow. Support ended in February 2026.</p>
+<p><strong>legacy</strong>: These updates stay on mailcow 2026-12c and only contain security fixes, until 31 July 2027. See <a href="#get-legacy-updates">Get Legacy Updates</a>.</p>
 <p><strong>nightly (unstable updates)</strong>: These updates are <strong>NOT</strong> suitable for production use and are for testing only. The nightly updates are ahead of the stable updates, since in these updates we test newer and more extensive features before they go live for all users.</p>
 <h2 id="get-legacy-updates">Get Legacy Updates<a class="headerlink" href="#get-legacy-updates" title="Permanent link">¶</a></h2>
 <h3 id="info-about-the-legacy-updates">Info about the Legacy Updates<a class="headerlink" href="#info-about-the-legacy-updates" title="Permanent link">¶</a></h3>
-<p>Since the 2025-03 update, it is possible to obtain updates for the legacy version. This version is based on mailcow 2025-02 and will only receive security updates.</p>
+<p>The legacy version is for existing installations that should not be updated to newer versions yet. It stays on mailcow 2026-12c and only receives security fixes, no new features and no other bug fixes.</p>
 <div class="admonition danger">
 <p class="admonition-title">Attention</p>
-<p>Support for the legacy version ended in <strong>February 2026</strong></p>
+<ul>
+<li>Security fixes are available until <strong>31 July 2027</strong>. Switch back to the stable updates before that date.</li>
+<li>There is no way back from a newer version: <code>update.sh</code> refuses the switch to legacy once mailcow is newer than 2026-12c.</li>
+<li><code>./update.sh --force</code> does not ask before a major update. If updates run automatically, switch to legacy first.</li>
+</ul>
 </div>
 <h3 id="how-do-i-get-legacy-updates">How do I get legacy updates?<a class="headerlink" href="#how-do-i-get-legacy-updates" title="Permanent link">¶</a></h3>
 <p>To switch to the legacy updates, the update script must be executed:
 </p><div class="highlight"><pre><span></span><code>./update.sh --legacy
+</code></pre></div><p></p>
+<p>This updates an older mailcow to 2026-12c. Local changes to the configuration are kept, as with every update. Later updates are installed with <code>./update.sh</code> as usual.</p>
+<p>Installations that already use the previous legacy version (mailcow 2025-02) get mailcow 2026-12c with their next update. <code>update.sh</code> lists the major versions in between and asks before it continues. Read the release notes of these versions first.</p>
+<p>To return to the stable updates:
+</p><div class="highlight"><pre><span></span><code>./update.sh --stable
+</code></pre></div><p></p>
+<p>Local changes are kept, as with every update. <code>update.sh</code> also saves them in the folder <code>update_diffs</code>.</p>
+<h3 id="legacy-version-on-a-new-server">Legacy version on a new server<a class="headerlink" href="#legacy-version-on-a-new-server" title="Permanent link">¶</a></h3>
+<p>To move an existing installation to a new server, clone the legacy branch and run <code>./generate_config.sh</code> in it:
+</p><div class="highlight"><pre><span></span><code>git clone -b legacy https://github.com/mailcow/mailcow-dockerized
 </code></pre></div><p></p>
 <h2 id="get-nightly-updates">Get Nightly Updates<a class="headerlink" href="#get-nightly-updates" title="Permanent link">¶</a></h2>
 <h3 id="info-about-the-nightly-updates">Info about the Nightly Updates<a class="headerlink" href="#info-about-the-nightly-updates" title="Permanent link">¶</a></h3>
@@ -5962,7 +5998,7 @@ docker-compose<span class="w"> </span>up<span class="w"> </span>-d
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 4, 2026 21:26:02 CET">2026-11-04 21:26:02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 10:01:07 CET">2026-12-31 10:01:07</span>
   </span>
 
     
