@@ -245,7 +245,7 @@ Die folgenden Zertifikate werden generiert:
 
 ### Schlüsseltyp
 
-mailcow fordert die Zertifikate entweder mit einem ECDSA-Schlüssel (P-256) oder mit einem RSA-Schlüssel (4096 Bit) an. Den Typ legt `ACME_KEY_TYPE` in `mailcow.conf` fest, die UI unter `System > Konfiguration > Services > ACME` kann ihn überschreiben:
+mailcow fordert die Zertifikate entweder mit einem ECDSA-Schlüssel (P-384) oder mit einem RSA-Schlüssel (4096 Bit) an. Den Typ legt `ACME_KEY_TYPE` in `mailcow.conf` fest, die UI unter `System > Konfiguration > Services > ACME` kann ihn überschreiben:
 
 | Installation | `ACME_KEY_TYPE` |
 | --- | --- |
@@ -256,7 +256,7 @@ Ein Update ändert die Zertifikate nicht.
 
 ECDSA hat kleinere und schnellere Handshakes. Manche älteren Geräte, z. B. Scanner, die Mails versenden, können nur RSA. Kann sich ein solches Gerät nicht mehr verbinden, hilft der Wechsel auf `rsa`.
 
-mailcow behält je Typ einen Schlüssel und ersetzt ihn nie. Ein Wechsel des Schlüsseltyps fordert die Zertifikate für den Schlüssel des anderen Typs neu an, ein Wechsel zurück nutzt wieder den bisherigen Schlüssel.
+mailcow behält je Typ einen Schlüssel und ersetzt ihn nie, auch vorhandene ECDSA-Schlüssel auf P-256 nicht. Ein Wechsel des Schlüsseltyps fordert die Zertifikate für den Schlüssel des anderen Typs neu an, ein Wechsel zurück nutzt wieder den bisherigen Schlüssel.
 
 !!! warning "DANE"
     Mit DANE muss ein TLSA-Eintrag für `_25._tcp.MAILCOW_HOSTNAME` zu dem Schlüssel passen, den der Server ausliefert. Der DNS-Check einer Domain in der mailcow UI zeigt die TLSA-Einträge beider Schlüssel, den des anderen Schlüssels als optional. Sind beide Einträge veröffentlicht, lässt sich der Schlüsseltyp jederzeit wechseln.
@@ -282,6 +282,28 @@ Eine Änderung in der UI gilt sofort. Nach einer Änderung in `mailcow.conf` wir
     ``` bash
     docker-compose up -d
     ```
+
+### Schlüsselaustausch
+
+Postfix (SMTP), Dovecot (IMAP, POP3, ManageSieve) und nginx (HTTPS) bevorzugen mit TLS 1.3 den hybriden Post-Quanten-Schlüsselaustausch `X25519MLKEM768`. Er kombiniert X25519 mit ML-KEM-768, eine aufgezeichnete Verbindung bleibt also geschützt, solange eines der beiden Verfahren nicht gebrochen ist. Clients ohne Unterstützung nutzen einen klassischen Schlüsselaustausch wie `X25519`, `P-256` oder `P-384`, dafür ist nichts einzustellen.
+
+Beim Versand an andere Server nutzt Postfix `X25519MLKEM768`, wenn der empfangende Server es anfordert.
+
+Prüfen lässt sich das mit OpenSSL ab Version 3.5:
+
+```
+# SMTP STARTTLS (587), für Port 25 genauso
+openssl s_client -starttls smtp -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:587 </dev/null
+# IMAP (993)
+openssl s_client -groups X25519MLKEM768 -brief -connect MAILCOW_HOSTNAME:993 </dev/null
+```
+
+Die Ausgabe enthält dann `Negotiated TLS1.3 group: X25519MLKEM768`. Bricht die Verbindung ab, bietet der Dienst `X25519MLKEM768` nicht an.
+
+Eine eigene Liste der Gruppen für den Schlüsselaustausch sollte `X25519MLKEM768` an erster Stelle behalten:
+
+- Postfix: `tls_eecdh_auto_curves` in der [extra.cf](../manual-guides/Postfix/u_e-postfix-extra_cf.md). mailcow setzt `?X25519MLKEM768:DEFAULT`, den Standard von Postfix 3.11.
+- Dovecot: `ssl_curve_list` in der [extra.conf](../manual-guides/Dovecot/u_e-dovecot-extra_conf.md). Ohne Wert nutzt Dovecot die Standardwerte von OpenSSL, die `X25519MLKEM768` bevorzugen.
 
 ### Ein eigenes Zertifikat verwenden
 
