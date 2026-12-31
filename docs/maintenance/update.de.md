@@ -109,22 +109,41 @@ Sie können sich in den Update-Mechanismus einklinken, indem Sie Skripte namens 
 
 **stable**: Diese Updates sind für den Produktivbetrieb geeignet.
 
-**legacy**: Diese Updates basierten auf der 2025-02 mailcow. Der Support endete im Februar 2026.
+**legacy**: Diese Updates bleiben auf mailcow 2026-12c und enthalten nur Sicherheitskorrekturen, bis zum 31. Juli 2027. Siehe [Legacy Updates beziehen](#legacy-updates-beziehen).
 
 **nightly**: Diese Updates sind **NICHT** für den Produktivbetrieb geeignet und dienen lediglich dem Testen. Die nightly Updates sind den stabilen Updates vorraus, da in diesen neue und auch umfangreichere Funktionen getestet werden bevor diese für alle User Live gehen.
 
 
 ## Legacy Updates beziehen
 ### Infos zu den Legacy Updates
-Seit dem 2025-03 Update gibt es die Möglichkeit updates für die Legacy Version zu beziehen. Diese Version basiert auf der mailcow 2025-02 und wird ausschließlich Sicherheitsupdates erhalten.
+Die Legacy-Version ist für bestehende Installationen gedacht, die noch nicht auf neuere Versionen aktualisiert werden sollen. Sie bleibt auf mailcow 2026-12c und erhält nur Sicherheitskorrekturen, keine neuen Funktionen und keine anderen Fehlerkorrekturen.
 
 !!! danger "Achtung"
-    Der Support für die Legacy Version endete im **Februar 2026**
+    - Sicherheitskorrekturen gibt es bis zum **31. Juli 2027**. Vor diesem Datum zurück auf die stabilen Updates wechseln.
+    - Von einer neueren Version führt kein Weg zurück: Sobald mailcow neuer als 2026-12c ist, lehnt `update.sh` den Wechsel auf legacy ab.
+    - `./update.sh --force` fragt vor einem großen Update nicht nach. Laufen Updates automatisch, vorher auf legacy wechseln.
 
 ### Wie bekomme ich Legacy Updates?
-Um auf die Legacy Updates zu wechseln muss das update Skript ausgeführt werden:
+Um auf die Legacy Updates zu wechseln, muss das Update-Skript ausgeführt werden:
 ```
 ./update.sh --legacy
+```
+
+Eine ältere mailcow wird dabei auf 2026-12c aktualisiert. Eigene Änderungen an der Konfiguration bleiben wie bei jedem Update erhalten. Spätere Updates werden wie gewohnt mit `./update.sh` installiert.
+
+Installationen, die schon die bisherige Legacy-Version (mailcow 2025-02) nutzen, erhalten mit dem nächsten Update mailcow 2026-12c. `update.sh` zeigt die großen Versionen dazwischen an und fragt nach, bevor es weitergeht. Vorher die Release Notes dieser Versionen lesen.
+
+Zurück auf die stabilen Updates:
+```
+./update.sh --stable
+```
+
+Eigene Änderungen bleiben auch dabei erhalten, wie bei jedem Update. `update.sh` sichert sie zusätzlich im Ordner `update_diffs`.
+
+### Legacy-Version auf einem neuen Server
+Für den Umzug einer bestehenden Installation auf einen neuen Server den Legacy-Branch klonen und darin `./generate_config.sh` ausführen:
+```
+git clone -b legacy https://github.com/mailcow/mailcow-dockerized
 ```
 
 ## Nightly Updates beziehen
