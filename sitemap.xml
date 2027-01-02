@@ -792,6 +792,13 @@
         <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/gogs/third_party-gogs/"/>
     </url>
     <url>
+        <loc>https://docs.mailcow.email/third_party/hmail/third_party-hmail/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/hmail/third_party-hmail/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/hmail/third_party-hmail/"/>
+    </url>
+    <url>
         <loc>https://docs.mailcow.email/third_party/mailcow-logs-viewer/third_party-mailcow-logs-viewer/</loc>
         <lastmod>2027-01-02</lastmod>
         <changefreq>daily</changefreq>
@@ -1742,6 +1749,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/gogs/third_party-gogs/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/gogs/third_party-gogs/"/>
+    </url>
+    <url>
+        <loc>https://docs.mailcow.email/de/third_party/hmail/third_party-hmail/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://docs.mailcow.email/de/third_party/hmail/third_party-hmail/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.mailcow.email/third_party/hmail/third_party-hmail/"/>
     </url>
     <url>
         <loc>https://docs.mailcow.email/de/third_party/mailcow-logs-viewer/third_party-mailcow-logs-viewer/</loc>
