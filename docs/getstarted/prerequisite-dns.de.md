@@ -88,6 +88,7 @@ Hier finden Sie einige Tools, mit denen Sie Ihre DNS-Konfiguration überprüfen 
 - [Ironfang DMARC Checker](https://ironfang.com/tools/dmarc-checker) (DMARC-Richtlinie, Validierung des DNS-Eintrags, Autorisierung externer Berichtsempfänger)
 - [OwnersLift Email Deliverability Checker](https://ownerslift.com/tools/email-deliverability-checker) (DKIM, DMARC, SPF, MX)
 - [QuorumProof Domain Security Audit](https://quorumproof.com/tools/domain-security-audit/) (DMARC, SPF, DNSSEC, CAA, TLS-RPT)
+- [Email Validation](https://email-validation.org/tools/) (SPF, DKIM, DMARC, BIMI, MX, RBL)
 - [MultiRBL.valli.org](http://multirbl.valli.org/) (DNSBL, RBL, FCrDNS)
 
 ## Verschiedenes
